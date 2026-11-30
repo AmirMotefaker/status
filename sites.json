@@ -1,14 +1,18 @@
 {
   "sites": [
-    { "id": "farsio",    "name": "فارسیو",   "url": "https://farsio.ir/",        "desc": "ابزارهای نوشتن، خواندن و ترجمه فارسی" },
-    { "id": "fahmio",    "name": "فهمیو",    "url": "https://fahmio.ir/",        "desc": "سیستم یادگیری تطبیقی" },
-    { "id": "zobdino",   "name": "زبدینو",   "url": "https://zobdino.ir/",       "desc": "خلاصه کتاب و یادگیری صوتی فارسی" },
-    { "id": "idehjo",    "name": "ایده‌جو",   "url": "https://idehjo.ir/",        "desc": "هوش استارتاپی؛ کشف و تحلیل ایده" },
-    { "id": "tasvin",    "name": "تسوین",    "url": "https://tasvin.ir/",        "desc": "سرویس تسوین" },
-    { "id": "vairan",    "name": "وایران",   "url": "https://vairan.ir/",        "desc": "همراه هوشمند سفر در ایران" },
-    { "id": "darmic",    "name": "دارمیک",   "url": "https://darmic.ir/fa",      "desc": "هوش سلامت قابل اعتماد" },
-    { "id": "filmtrack", "name": "فیلم‌ترک", "url": "https://filmtrack.ir/",     "desc": "شبکه اجتماعی و ردیاب فیلم و سریال" },
-    { "id": "zehn",      "name": "هزارتوی ذهن", "url": "https://amirmotefaker.github.io/zehnlabyrinth-mvp/", "desc": "بازی پازل فضا-نور (نسخه وب)" }
+    { "id": "farsio",    "name": "فارسیو",     "url": "https://farsio.ir/fa",        "display_url": "farsio.ir",    "desc": "ابزارهای نوشتن، خواندن و ترجمه فارسی",  "platform": "Cloudflare",   "repo": null, "keyword": "فارسیو" },
+    { "id": "fahmio",    "name": "فهمیو",      "url": "https://fahmio.ir/",          "display_url": "fahmio.ir",    "desc": "سیستم یادگیری تطبیقی",                 "platform": "Vercel",       "repo": null, "keyword": null },
+    { "id": "zobdino",   "name": "زبدینو",     "url": "https://zobdino.ir/",         "display_url": "zobdino.ir",   "desc": "خلاصه کتاب و یادگیری صوتی فارسی",      "platform": "GitHub Pages", "repo": "https://github.com/Zobdino/Zobdino", "keyword": "زبدینو" },
+    { "id": "idehjo",    "name": "ایده‌جو",     "url": "https://idehjo.ir/",          "display_url": "idehjo.ir",    "desc": "هوش استارتاپی؛ کشف و تحلیل ایده",      "platform": "Vercel",       "repo": null, "keyword": null },
+    { "id": "tasvin",    "name": "تسوین",      "url": "https://tasvin.ir/",          "display_url": "tasvin.ir",    "desc": "سرویس تسوین",                          "platform": "Vercel",       "repo": null, "keyword": null },
+    { "id": "vairan",    "name": "وایران",     "url": "https://vairan.ir/",          "display_url": "vairan.ir",    "desc": "همراه هوشمند سفر در ایران",            "platform": "Cloudflare",   "repo": null, "keyword": "وایران" },
+    { "id": "darmic",    "name": "دارمیک",     "url": "https://darmic.ir/fa",        "display_url": "darmic.ir",    "desc": "هوش سلامت قابل اعتماد",                "platform": "Cloudflare",   "repo": null, "keyword": "دارمیک" },
+    { "id": "filmtrack", "name": "فیلم‌ترک",   "url": "https://filmtrack.ir/",       "display_url": "filmtrack.ir", "desc": "شبکه اجتماعی و ردیاب فیلم و سریال",    "platform": "Cloudflare",   "repo": null, "keyword": "FilmTrack" },
+    { "id": "zehn",      "name": "هزارتوی ذهن", "url": "https://amirmotefaker.github.io/zehnlabyrinth-mvp/", "display_url": "amirmotefaker.github.io/zehnlabyrinth-mvp", "desc": "بازی پازل فضا-نور (NEYRO)", "platform": "GitHub Pages", "repo": "https://github.com/AmirMotefaker/zehnlabyrinth-mvp", "keyword": "NEYRO" }
+  ],
+  "products": [
+    { "id": "zehn",     "name": "هزارتوی ذهن (NEYRO)",            "type": "بازی",           "site": "https://amirmotefaker.github.io/zehnlabyrinth-mvp/", "repo": "https://github.com/AmirMotefaker/zehnlabyrinth-mvp" },
+    { "id": "upscaler", "name": "Persian-Doc-Image-Upscaler",     "type": "ابزار تصویر",     "site": null, "repo": "https://github.com/AmirMotefaker/Persian-Doc-Image-Upscaler" }
   ],
   "settings": {
     "timeout_seconds": 20,
@@ -16,6 +20,10 @@
     "degraded_ms": 3000,
     "history_days": 30,
     "expected_status_min": 200,
-    "expected_status_max": 399
+    "expected_status_max": 399,
+    "iran_check": true,
+    "iran_interval_min": 15,
+    "iran_node": "ir1.node.check-host.net",
+    "ssl_warn_days": 21
   }
 }

@@ -3,259 +3,469 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>داشبورد وضعیت محصولات</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<meta name="description" content="داشبورد حرفه‌ای مانیتورینگ وضعیت تمام محصولات — دسترس‌پذیری از ایران، SSL، DNS، آپتایم و زمان پاسخ">
+<title>داشبورد وضعیت محصولات | Status Dashboard</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <style>
   :root{
-    --bg:#0b1020; --bg2:#111731; --card:#151d3b; --card2:#1a2348;
-    --border:#26315e; --text:#e8ecff; --muted:#8b96c4;
-    --ok:#2dd4a7; --warn:#f5b544; --down:#ff5c6c; --accent:#58e3dd;
+    --bg:#0a0d16; --bg2:#0e1220;
+    --card:rgba(255,255,255,.035); --card-hover:rgba(255,255,255,.06);
+    --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.16);
+    --text:#e6e9f2; --muted:#8b93a7; --faint:#5b6376;
+    --up:#34d399; --degraded:#fbbf24; --down:#f87171; --unknown:#94a3b8;
+    --accent:#58e3dd; --accent2:#9278ff;
+    --radius:18px;
   }
-  *{box-sizing:border-box; margin:0; padding:0}
+  *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{
-    font-family:"Vazirmatn",Vazir,Tahoma,"Segoe UI",sans-serif;
-    background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+    font-family:Vazirmatn,Vazir,Tahoma,'Segoe UI',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(146,120,255,.13), transparent 60%),
+      radial-gradient(900px 500px at 5% 0%, rgba(88,227,221,.10), transparent 55%),
+      var(--bg);
     color:var(--text); min-height:100vh; line-height:1.7;
   }
-  .wrap{max-width:1080px; margin:0 auto; padding:24px 16px 64px}
+  .wrap{max-width:1280px;margin:0 auto;padding:clamp(14px,3vw,28px)}
+
   /* ---------- header ---------- */
-  header{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:20px}
-  h1{font-size:clamp(1.25rem,3.5vw,1.7rem); font-weight:800}
-  h1 .dot{display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--accent); margin-inline-start:8px; box-shadow:0 0 12px var(--accent); animation:pulse 2s infinite}
-  @keyframes pulse{50%{opacity:.4}}
-  .updated{font-size:.8rem; color:var(--muted)}
-  .updated b{color:var(--text)}
-  /* ---------- banner ---------- */
-  .banner{border-radius:16px; padding:18px 22px; margin-bottom:20px; font-size:1.05rem; font-weight:700; display:flex; align-items:center; gap:10px; border:1px solid}
-  .banner.ok{background:rgba(45,212,167,.09); border-color:rgba(45,212,167,.45); color:var(--ok)}
-  .banner.partial{background:rgba(245,181,68,.09); border-color:rgba(245,181,68,.45); color:var(--warn)}
-  .banner.down{background:rgba(255,92,108,.09); border-color:rgba(255,92,108,.45); color:var(--down)}
-  .banner .ico{font-size:1.3rem}
-  /* ---------- stats ---------- */
-  .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:24px}
-  .stat{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px}
-  .stat .v{font-size:1.45rem; font-weight:800}
-  .stat .l{font-size:.78rem; color:var(--muted)}
-  /* ---------- sections ---------- */
-  .sec-title{font-size:1rem; font-weight:800; margin:26px 0 12px; color:var(--accent); letter-spacing:.5px}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:46px;height:46px;border-radius:14px;flex:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;font-size:22px;
+    box-shadow:0 6px 20px rgba(88,227,221,.25);
+  }
+  .brand h1{font-size:clamp(1.1rem,3vw,1.45rem);font-weight:800}
+  .brand small{color:var(--muted);font-size:.78rem;display:block}
+  .head-actions{display:flex;align-items:center;gap:10px}
+  .live-dot{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;color:var(--muted);
+    background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 13px}
+  .live-dot b{width:9px;height:9px;border-radius:50%;background:var(--up);flex:none;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+  #refreshBtn{
+    background:var(--card);border:1px solid var(--border);color:var(--text);
+    border-radius:999px;padding:7px 15px;font-family:inherit;font-size:.82rem;cursor:pointer;
+    transition:.2s}
+  #refreshBtn:hover{background:var(--card-hover);border-color:var(--border-strong)}
+
+  /* ---------- overall banner ---------- */
+  .banner{
+    border-radius:var(--radius);padding:clamp(16px,3vw,24px);margin-bottom:20px;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+    border:1px solid var(--border);background:var(--card);position:relative;overflow:hidden}
+  .banner::before{content:'';position:absolute;inset:0;opacity:.12;
+    background:linear-gradient(120deg,var(--banner-c,var(--up)),transparent 60%)}
+  .banner .t{font-size:clamp(1rem,2.6vw,1.25rem);font-weight:800;position:relative}
+  .banner .s{color:var(--muted);font-size:.82rem;position:relative}
+  .banner .pct{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:900;position:relative;
+    color:var(--banner-c,var(--up))}
+
+  /* ---------- stat cards ---------- */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
+  .stat .v{font-size:clamp(1.3rem,3.4vw,1.7rem);font-weight:900;line-height:1.3}
+  .stat .l{color:var(--muted);font-size:.75rem}
+  .stat .v.up{color:var(--up)} .stat .v.down{color:var(--down)}
+  .stat .v.warn{color:var(--degraded)} .stat .v.acc{color:var(--accent)}
+
+  /* ---------- filters ---------- */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
+  .filters span.flabel{color:var(--faint);font-size:.78rem;margin-inline-end:4px}
+  .chip{background:var(--card);border:1px solid var(--border);color:var(--muted);
+    border-radius:999px;padding:6px 14px;font-family:inherit;font-size:.8rem;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--border-strong);color:var(--text)}
+  .chip.active{background:linear-gradient(135deg,rgba(88,227,221,.18),rgba(146,120,255,.18));
+    color:var(--text);border-color:var(--accent)}
+
   /* ---------- site cards ---------- */
-  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:14px}
-  .card{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px 18px; transition:border-color .2s}
-  .card:hover{border-color:var(--accent)}
-  .card .top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
-  .card h3{font-size:1.05rem; font-weight:800}
-  .card h3 a{color:var(--text); text-decoration:none}
-  .card h3 a:hover{color:var(--accent)}
-  .card .desc{font-size:.78rem; color:var(--muted); margin-top:2px}
-  .badge{display:inline-flex; align-items:center; gap:6px; font-size:.75rem; font-weight:700; padding:3px 12px; border-radius:999px; white-space:nowrap}
-  .badge::before{content:""; width:8px; height:8px; border-radius:50%; background:currentColor}
-  .badge.up{background:rgba(45,212,167,.12); color:var(--ok)}
-  .badge.degraded{background:rgba(245,181,68,.12); color:var(--warn)}
-  .badge.down{background:rgba(255,92,108,.12); color:var(--down)}
-  .badge.unknown{background:rgba(139,150,196,.12); color:var(--muted)}
-  .metrics{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:12px 0 10px}
-  .m{background:var(--card2); border-radius:10px; padding:7px 6px; text-align:center}
-  .m .v{font-size:.9rem; font-weight:800; direction:ltr}
-  .m .l{font-size:.66rem; color:var(--muted)}
-  .strip{display:flex; gap:2px; height:26px; margin:6px 0 4px; direction:ltr}
-  .strip i{flex:1; border-radius:3px; background:var(--ok); opacity:.85}
-  .strip i.d{background:var(--down)}
-  .strip i.n{background:var(--card2); opacity:.6}
-  .strip-label{display:flex; justify-content:space-between; font-size:.66rem; color:var(--muted); direction:ltr}
-  .spark-wrap{margin-top:10px}
-  .spark-wrap canvas{width:100%; height:56px; display:block}
-  .err{font-size:.72rem; color:var(--down); margin-top:8px; word-break:break-word}
-  /* ---------- incidents ---------- */
-  .incident{background:var(--card); border:1px solid var(--border); border-inline-start:3px solid var(--down); border-radius:12px; padding:12px 16px; margin-bottom:10px}
-  .incident .t{font-weight:800; font-size:.9rem}
-  .incident .d{font-size:.78rem; color:var(--muted)}
-  .no-incident{color:var(--ok); font-size:.9rem}
-  footer{margin-top:40px; padding-top:16px; border-top:1px solid var(--border); font-size:.75rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between}
-  footer a{color:var(--accent); text-decoration:none}
-  .loading{text-align:center; padding:60px 0; color:var(--muted)}
-  @media (max-width:480px){ .metrics{grid-template-columns:repeat(2,1fr)} }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px 18px;transition:.2s;position:relative;overflow:hidden}
+  .card:hover{background:var(--card-hover);border-color:var(--border-strong);transform:translateY(-2px)}
+  .card::before{content:'';position:absolute;top:0;right:0;left:0;height:3px;background:var(--st-c,var(--unknown))}
+  .card.hidden{display:none}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .site-name{font-size:1.02rem;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .site-url{color:var(--muted);font-size:.75rem;text-decoration:none;direction:ltr;display:inline-block}
+  .site-url:hover{color:var(--accent)}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .badge{font-size:.68rem;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+  .badge.st{color:var(--st-c,var(--unknown));border-color:var(--st-c,var(--unknown));font-weight:700}
+  .badge.ok{color:var(--up)} .badge.bad{color:var(--down)} .badge.warn{color:var(--degraded)}
+  .badge.plat{background:rgba(146,120,255,.1)}
+  a.repo{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;color:var(--muted);
+    border:1px solid var(--border);transition:.15s}
+  a.repo:hover{color:var(--text);border-color:var(--border-strong)}
+  a.repo svg{width:14px;height:14px;fill:currentColor}
+
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .m{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:7px 9px;text-align:center}
+  .m .v{font-weight:800;font-size:.92rem;direction:ltr}
+  .m .l{color:var(--faint);font-size:.66rem}
+  .m .v.up{color:var(--up)} .m .v.down{color:var(--down)} .m .v.warn{color:var(--degraded)}
+
+  .upt{display:flex;gap:8px;margin-bottom:10px}
+  .upt .u{flex:1;text-align:center}
+  .upt .u .p{font-size:.72rem;font-weight:700;color:var(--muted)}
+  .upt .u .p.up{color:var(--up)} .upt .u .p.warn{color:var(--degraded)} .upt .u .p.down{color:var(--down)}
+  .upt .u .b{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}
+  .upt .u .b i{display:block;height:100%;background:var(--up);border-radius:4px}
+  .upt .u .t{font-size:.64rem;color:var(--faint)}
+
+  .strip{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;margin-bottom:8px}
+  .strip i{flex:1;border-radius:2px;background:rgba(255,255,255,.07)}
+  .strip i.up{background:var(--up)} .strip i.mid{background:var(--degraded)} .strip i.bad{background:var(--down)}
+  .strip-lbl{display:flex;justify-content:space-between;color:var(--faint);font-size:.62rem;margin-bottom:8px}
+  canvas.spark{width:100%;height:42px;display:block}
+  .spark-lbl{color:var(--faint);font-size:.62rem;margin-top:2px}
+  .card-foot{color:var(--faint);font-size:.66rem;margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+
+  /* ---------- products strip ---------- */
+  h2.sec{font-size:1rem;font-weight:800;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+  h2.sec::after{content:'';flex:1;height:1px;background:var(--border)}
+  .prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .prod{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;
+    display:flex;align-items:center;gap:12px;transition:.2s;text-decoration:none;color:var(--text)}
+  .prod:hover{background:var(--card-hover);border-color:var(--border-strong)}
+  .prod .ic{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(135deg,rgba(88,227,221,.2),rgba(146,120,255,.2))}
+  .prod b{font-size:.9rem;display:block}
+  .prod small{color:var(--muted);font-size:.72rem}
+  .prod .tag{margin-inline-start:auto;font-size:.65rem;color:var(--accent2);border:1px solid rgba(146,120,255,.4);
+    border-radius:999px;padding:2px 9px;white-space:nowrap}
+
+  /* ---------- events ---------- */
+  .events{display:flex;flex-direction:column;gap:8px}
+  .ev{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:10px 14px;font-size:.8rem;flex-wrap:wrap}
+  .ev .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .ev .who{font-weight:700}
+  .ev .when{color:var(--muted);margin-inline-start:auto;font-size:.72rem}
+  .none{color:var(--faint);font-size:.82rem;background:var(--card);border:1px dashed var(--border);
+    border-radius:12px;padding:14px;text-align:center}
+
+  footer{color:var(--faint);font-size:.72rem;text-align:center;margin-top:34px;line-height:2}
+  footer a{color:var(--muted)}
+
+  @media (max-width:640px){
+    .grid{grid-template-columns:1fr}
+    header{flex-direction:column;align-items:stretch}
+    .head-actions{justify-content:space-between}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+
   <header>
-    <h1>وضعیت محصولات <span class="dot"></span></h1>
-    <div class="updated">آخرین بررسی: <b id="updated">—</b> · به‌روزرسانی خودکار هر ۶۰ ثانیه</div>
+    <div class="brand">
+      <div class="logo">📡</div>
+      <div>
+        <h1>داشبورد وضعیت محصولات</h1>
+        <small id="lastUpdate">در حال بارگذاری…</small>
+      </div>
+    </div>
+    <div class="head-actions">
+      <span class="live-dot"><b></b><span id="countdown">۶۰</span> ثانیه تا به‌روزرسانی</span>
+      <button id="refreshBtn">به‌روزرسانی</button>
+    </div>
   </header>
 
-  <div id="banner" class="banner ok"><span class="ico">✓</span><span id="banner-text">در حال دریافت وضعیت…</span></div>
+  <div class="banner" id="banner">
+    <div>
+      <div class="t" id="bannerTitle">در حال دریافت وضعیت…</div>
+      <div class="s" id="bannerSub">—</div>
+    </div>
+    <div class="pct" id="bannerPct">—</div>
+  </div>
 
   <div class="stats" id="stats"></div>
 
-  <div class="sec-title">سرویس‌ها · SERVICES</div>
-  <div class="grid" id="grid"><div class="loading">در حال دریافت داده…</div></div>
+  <div class="filters">
+    <span class="flabel">نمایش:</span>
+    <button class="chip active" data-f="all">همه</button>
+    <button class="chip" data-f="down">قطع</button>
+    <button class="chip" data-f="degraded">کند</button>
+    <button class="chip" data-f="iran">مشکل از ایران</button>
+    <button class="chip" data-f="ssl">SSL در خطر</button>
+    <button class="chip" data-f="content">محتوای مشکوک</button>
+  </div>
 
-  <div class="sec-title">رخدادها · INCIDENTS (۴۸ ساعت اخیر)</div>
-  <div id="incidents"><div class="loading">در حال دریافت داده…</div></div>
+  <div class="grid" id="grid"></div>
+
+  <h2 class="sec">🚀 محصولات (سایت / مخزن)</h2>
+  <div class="prods" id="prods"></div>
+
+  <h2 class="sec">🕓 رویدادهای ۴۸ ساعت اخیر</h2>
+  <div class="events" id="events"></div>
 
   <footer>
-    <div>مانیتورینگ فقط-خواندنی (GET) توسط GitHub Actions هر ۵ دقیقه — هیچ تغییری روی سایت‌ها ایجاد نمی‌شود.</div>
-    <div><a href="https://github.com/AmirMotefaker" target="_blank" rel="noopener">GitHub · AmirMotefaker</a></div>
+    مانیتورینگ فقط-خواندنی هر ۵ دقیقه از GitHub Actions (دسترس‌پذیری از ایران با <a href="https://check-host.net" target="_blank" rel="noopener">check-host.net</a> — نود تهران) ·
+    بررسی SSL، DNS، کد HTTP و محتوا ·
+    <a href="https://github.com/AmirMotefaker/status" target="_blank" rel="noopener">مخزن این داشبورد</a>
   </footer>
 </div>
 
 <script>
-"use strict";
-const FA = new Intl.NumberFormat("fa-IR");
-const JDATE = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {dateStyle:"full"});
-const JTIME = new Intl.DateTimeFormat("fa-IR", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+'use strict';
+/* ---------- ابزارها ---------- */
+const FA = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function jalali(d){ // تاریخ میلادی → جلالی [y,m,d]
+  const gdm=[0,31,59,90,120,151,181,212,243,273,304,334];
+  let gy=d.getUTCFullYear(),gm=d.getUTCMonth()+1,gd=d.getUTCDate();
+  let jy=(gy<=1600)?0:979; gy-=(gy<=1600)?621:1600;
+  const gy2=(gm>2)?(gy+1):gy;
+  let days=(365*gy)+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)-80+gd+gdm[gm-1];
+  jy+=33*Math.floor(days/12053); days%=12053;
+  jy+=4*Math.floor(days/1461); days%=1461;
+  if(days>365){jy+=Math.floor((days-1)/365); days=(days-1)%365;}
+  const jm=(days<186)?1+Math.floor(days/31):7+Math.floor((days-186)/30);
+  const jd=1+((days<186)?(days%31):((days-186)%30));
+  return [jy,jm,jd];
+}
+const JM=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+function faTime(iso){
+  const d=new Date(iso);
+  if(isNaN(d)) return '—';
+  const [y,m,dd]=jalali(d);
+  const hh=String(d.getHours()).padStart(2,'0'), mm=String(d.getMinutes()).padStart(2,'0');
+  return `${FA(dd)} ${JM[m-1]} ${FA(y)} — ${FA(hh)}:${FA(mm)}`;
+}
+function faAgo(iso){
+  const s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);
+  if(s<90) return 'همین حالا';
+  if(s<3600) return FA(Math.round(s/60))+' دقیقه پیش';
+  if(s<86400) return FA(Math.round(s/3600))+' ساعت پیش';
+  return FA(Math.round(s/86400))+' روز پیش';
+}
+const stColor = st => ({up:'var(--up)',degraded:'var(--degraded)',down:'var(--down)'}[st]||'var(--unknown)');
+const stLabel = st => ({up:'آنلاین',degraded:'کند',down:'قطع'}[st]||'نامشخص');
 
-const STATE_TEXT = {up:"سالم", degraded:"کند", down:"قطع", unknown:"نامشخص"};
-const STATE_COLOR = {up:"var(--ok)", degraded:"var(--warn)", down:"var(--down)"};
+/* ---------- به‌روزرسانی خودکار ---------- */
+let REFRESH=60, timer=null, tick=null;
+function startAuto(){
+  clearInterval(timer); clearInterval(tick); REFRESH=60;
+  tick=setInterval(()=>{ REFRESH--; const el=document.getElementById('countdown');
+    if(el) el.textContent=FA(Math.max(0,REFRESH)); },1000);
+  timer=setInterval(load,60000);
+}
+document.getElementById('refreshBtn').addEventListener('click',load);
 
-function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function pct(v){ return v == null ? "—" : FA.format(Math.round(v*100)/100) + "٪"; }
-function ms(v){ return v == null ? "—" : FA.format(v) + " م‌ث"; }
-
-function render(data){
-  // banner
-  const b = document.getElementById("banner");
-  const bt = document.getElementById("banner-text");
-  const cls = {all_up:["ok","✓","همه‌ی سرویس‌ها فعال و سالم هستند 🎉"], partial:["partial","≈","برخی سرویس‌ها کند پاسخ می‌دهند"], down:["down","✗","قطعی در برخی سرویس‌ها — در حال بررسی"]}[data.overall] || ["unknown","?","وضعیت نامشخص"];
-  b.className = "banner " + cls[0];
-  b.querySelector(".ico").textContent = cls[1];
-  bt.textContent = cls[2];
-
-  document.getElementById("updated").textContent = JDATE.format(new Date(data.updated_ts*1000)) + " ساعت " + JTIME.format(new Date(data.updated_ts*1000));
-
-  // stats
-  const sites = Object.values(data.sites);
-  const upN = sites.filter(s=>s.state==="up").length;
-  const downN = sites.filter(s=>s.state==="down").length;
-  const degN = sites.length - upN - downN;
-  const ups = sites.filter(s=>s.uptime_24h!=null);
-  const avgUp24 = ups.length ? ups.reduce((a,s)=>a+s.uptime_24h,0)/ups.length : null;
-  const ms24 = sites.filter(s=>s.avg_ms_24h!=null);
-  const avgMs = ms24.length ? Math.round(ms24.reduce((a,s)=>a+s.avg_ms_24h,0)/ms24.length) : null;
-  document.getElementById("stats").innerHTML = [
-    [FA.format(upN) + " / " + FA.format(sites.length), "سرویس‌های سالم"],
-    [FA.format(downN), "سرویس‌های قطع"],
-    [FA.format(degN), "کند (Degraded)"],
-    [pct(avgUp24), "آپتایم ۲۴ ساعت"],
-    [ms(avgMs), "میانگین پاسخ ۲۴ ساعت"],
-  ].map(x=>`<div class="stat"><div class="v">${x[0]}</div><div class="l">${x[1]}</div></div>`).join("");
-
-  // site cards
-  const grid = document.getElementById("grid");
-  grid.innerHTML = sites.map(s=>{
-    const st = s.state||"unknown";
-    // 24h uptime strip: 48 buckets × 30min
-    const buckets = makeBuckets(s.series||[], 48, 30*60);
-    // sparkline data: 48h, ms
-    const msArr = (s.series||[]).filter(p=>p.up && p.ms).map(p=>p.ms);
-    return `
-    <div class="card">
-      <div class="top">
-        <div>
-          <h3><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a></h3>
-          <div class="desc">${esc(s.desc)}</div>
-        </div>
-        <span class="badge ${st}">${STATE_TEXT[st]}</span>
-      </div>
-      <div class="metrics">
-        <div class="m"><div class="v">${s.code?FA.format(s.code):"—"}</div><div class="l">HTTP</div></div>
-        <div class="m"><div class="v">${ms(s.ms)}</div><div class="l">پاسخ الان</div></div>
-        <div class="m"><div class="v">${pct(s.uptime_24h)}</div><div class="l">آپتایم ۲۴س</div></div>
-        <div class="m"><div class="v">${pct(s.uptime_30d)}</div><div class="l">آپتایم ۳۰س</div></div>
-      </div>
-      <div class="strip-label"><span>۴۸ ساعت پیش</span><span>الان</span></div>
-      <div class="strip">${buckets.map(b=>`<i class="${b==null?"n":(b?"":"d")}" title="${b==null?"بدون داده":(b?"سالم":"قطع")}"></i>`).join("")}</div>
-      <div class="spark-wrap"><canvas data-ms="${esc(msArr.join(","))}" height="56"></canvas></div>
-      <div class="strip-label"><span>میانگین زمان پاسخ — ۴۸ ساعت اخیر</span></div>
-      ${s.error ? `<div class="err">خطای آخرین بررسی: ${esc(s.error)}</div>` : ""}
-    </div>`;
-  }).join("");
-
-  // draw sparklines
-  grid.querySelectorAll("canvas").forEach(cv=>{
-    drawSpark(cv, (cv.dataset.ms||"").split(",").filter(Boolean).map(Number));
+/* ---------- فیلترها ---------- */
+let activeFilter='all';
+document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  ch.classList.add('active'); activeFilter=ch.dataset.f;
+  applyFilter();
+}));
+function applyFilter(){
+  document.querySelectorAll('#grid .card').forEach(card=>{
+    const f=card.dataset.flags.split(',');
+    card.classList.toggle('hidden', activeFilter!=='all' && !f.includes(activeFilter));
   });
+}
 
-  // incidents (48h): runs of down in series
-  const inc = [];
-  for (const s of sites){
-    const ser = s.series||[];
-    let start=null, end=null;
-    for (const p of ser){
-      if (!p.up){ if(start==null) start=p.t; end=p.t; }
-      else if (start!=null){ pushInc(inc, s, start, end); start=null; }
+/* ---------- ۴۸ وضعیت ۳۰ دقیقه‌ای ---------- */
+function strip48(series){
+  const now=Date.now()/1000, buckets=new Array(48).fill(null);
+  for(const c of series){
+    const idx=47-Math.floor((now-c.t)/1800);
+    if(idx<0||idx>47) continue;
+    if(buckets[idx]===null) buckets[idx]={up:0,n:0};
+    buckets[idx].n++; if(c.up) buckets[idx].up++;
+  }
+  return buckets.map(b=>{
+    if(!b) return '';
+    const r=b.up/b.n;
+    return r===1?'up':(r>=.5?'mid':'bad');
+  }).join('|');
+}
+
+/* ---------- sparkline ---------- */
+function spark(series){
+  const pts=series.filter(c=>c.up&&c.ms).slice(-120);
+  const cv=document.createElement('canvas');
+  cv.className='spark';
+  const w=Math.max(200,cv.clientWidth||300), h=42, dpr=window.devicePixelRatio||1;
+  cv.width=w*dpr; cv.height=h*dpr;
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.strokeStyle='rgba(255,255,255,.06)'; ctx.beginPath();
+  ctx.moveTo(0,h-1); ctx.lineTo(w,h-1); ctx.stroke();
+  if(pts.length>1){
+    const max=Math.max(...pts.map(p=>p.ms)), min=Math.min(...pts.map(p=>p.ms));
+    const span=Math.max(1,max-min);
+    const X=i=>i/(pts.length-1)*w, Y=v=>h-4-((v-min)/span)*(h-10);
+    const g=ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'rgba(88,227,221,.35)'); g.addColorStop(1,'rgba(88,227,221,0)');
+    ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(X(i),Y(p.ms)):ctx.moveTo(X(i),Y(p.ms)));
+    ctx.strokeStyle='#58e3dd'; ctx.lineWidth=1.6; ctx.stroke();
+    ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath(); ctx.fillStyle=g; ctx.fill();
+  }
+  return cv;
+}
+
+/* ---------- رویدادها ---------- */
+function events(sites){
+  const evs=[];
+  for(const [id,s] of Object.entries(sites)){
+    const ser=s.series||[];
+    for(let i=1;i<ser.length;i++){
+      if(ser[i].up!==ser[i-1].up){
+        evs.push({t:ser[i].t, up:!!ser[i].up, name:s.name});
+      }
     }
-    if (start!=null) pushInc(inc, s, start, end);
   }
-  inc.sort((a,b)=>b.t-a.t);
-  const incEl = document.getElementById("incidents");
-  if (!inc.length){
-    incEl.innerHTML = `<div class="no-incident">✓ در ۴۸ ساعت گذشته هیچ قطعی ثبت نشده است.</div>`;
-  } else {
-    incEl.innerHTML = inc.map(i=>`
-      <div class="incident">
-        <div class="t">${esc(i.name)} — قطع شدن سرویس</div>
-        <div class="d">${FA.format(i.n)} بررسی ناموفق · از ${JTIME.format(new Date(i.t0*1000))} تا ${JTIME.format(new Date(i.t1*1000))} (${JDATE.format(new Date(i.t0*1000))})${i.code?` · کد ${FA.format(i.code)}`:""}</div>
-      </div>`).join("");
-  }
+  evs.sort((a,b)=>b.t-a.t);
+  return evs.slice(0,14);
 }
-function pushInc(list, s, t0, t1){
-  const last = list[list.length-1];
-  if (last && last.id===s.url && t0 - last.t1 < 900){ last.t1 = t1; last.n++; return; }
-  const ser = s.series||[];
-  const bad = ser.find(p=>!p.up && p.t>=t0 && p.t<=t1);
-  list.push({id:s.url, name:s.name, t0, t1, n:list.length?0:1, code:bad?bad.code:null});
-  // شمارش تعداد بررسی‌های ناموفق در بازه
-  const item = list[list.length-1];
-  item.n = ser.filter(p=>!p.up && p.t>=t0 && p.t<=t1).length;
-}
-// تقسیم سری ۴۸ساعته به 48 باکت ۳۰دقیقه‌ای: خروجی 0=قطع 1=سالم null=بدون داده
-function makeBuckets(series, n, bucketSec){
-  if (!series.length) return Array(n).fill(null);
-  const now = series[series.length-1].t;
-  const out = [];
-  for (let i=n-1; i>=0; i--){
-    const hi = now - i*bucketSec, lo = hi - bucketSec;
-    const inb = series.filter(p=>p.t>lo && p.t<=hi);
-    if (!inb.length) out.push(null);
-    else out.push(inb.every(p=>p.up)?1:0);
-  }
-  return out;
-}
-function drawSpark(cv, arr){
-  const ctx = cv.getContext("2d");
-  const w = cv.width = cv.clientWidth * (window.devicePixelRatio||1);
-  const h = cv.height = 56 * (window.devicePixelRatio||1);
-  ctx.scale(1,1); ctx.clearRect(0,0,w,h);
-  if (arr.length < 2) return;
-  const max = Math.max(...arr, 10), min = Math.min(...arr, 0);
-  const step = w/(arr.length-1);
-  ctx.beginPath();
-  arr.forEach((v,i)=>{
-    const x=i*step, y=h-6-((v-min)/(max-min||1))*(h-14);
-    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
-  });
-  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#58e3dd";
-  ctx.lineWidth = 2*(window.devicePixelRatio||1);
-  ctx.stroke();
-  // fill
-  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
-  ctx.fillStyle = "rgba(88,227,221,.08)"; ctx.fill();
-}
+
+/* ---------- دریافت داده ---------- */
 async function load(){
   try{
-    const r = await fetch("data/latest.json", {cache:"no-store"});
-    if (!r.ok) throw new Error("HTTP "+r.status);
-    render(await r.json());
+    const r=await fetch('data/latest.json?v='+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    render(d);
   }catch(e){
-    document.getElementById("banner").className = "banner down";
-    document.getElementById("banner-text").textContent = "دریافت داده ناموفق بود: " + e.message;
+    const b=document.getElementById('banner');
+    b.style.setProperty('--banner-c','var(--down)');
+    document.getElementById('bannerTitle').textContent='خطا در دریافت وضعیت';
+    document.getElementById('bannerSub').textContent=String(e);
   }
 }
-load();
-setInterval(load, 60000);
-window.addEventListener("resize", ()=>{ document.querySelectorAll("canvas").forEach(cv=>drawSpark(cv,(cv.dataset.ms||"").split(",").filter(Boolean).map(Number))); });
+
+function render(d){
+  const sum=d.summary||{};
+  const total=sum.total||Object.keys(d.sites).length;
+  const okN=(sum.up||0)+(sum.degraded||0);
+  const pct=Math.round(okN/total*100);
+
+  /* بنر */
+  const b=document.getElementById('banner');
+  const c = d.overall==='all_up' ? 'var(--up)' : (d.overall==='down' ? 'var(--down)' : 'var(--degraded)');
+  b.style.setProperty('--banner-c',c);
+  document.getElementById('bannerPct').style.color=c;
+  document.getElementById('bannerTitle').textContent =
+    d.overall==='all_up' ? '✅ همه محصولات آنلاین هستند'
+    : d.overall==='down' ? '⛔ وضعیت بحرانی — چند محصول قطع است'
+    : '⚠️ وضعیت جزئی — برخی محصولات قطع است';
+  document.getElementById('bannerSub').textContent =
+    `${FA(sum.down||0)} محصول قطع · ${FA(sum.degraded||0)} کند · آخرین بررسی ${faAgo(d.updated)}`;
+  document.getElementById('bannerPct').textContent=FA(pct)+'٪';
+  document.getElementById('lastUpdate').textContent='آخرین به‌روزرسانی: '+faTime(d.updated);
+
+  /* آمار کلی */
+  const allS=Object.values(d.sites||{});
+  const irOk=allS.filter(s=>s.ir&&s.ir.ok===1).length;
+  const irChecked=allS.filter(s=>s.ir&&s.ir.ok!==null&&s.ir.ok!==undefined).length;
+  const sslWarn=(sum.ssl_warning&&sum.ssl_warning.length)||0;
+  document.getElementById('stats').innerHTML=[
+    {v:`${FA(okN)}/${FA(total)}`,l:'محصولات آنلاین',cls:'up'},
+    {v:FA(sum.avg_ms||0)+'ms',l:'میانگین زمان پاسخ',cls:'acc'},
+    {v:`${FA(irOk)}/${FA(irChecked)}`,l:'دسترس‌پذیر از ایران',cls:irOk===irChecked?'up':'warn'},
+    {v:FA(sum.down||0),l:'قطع',cls:(sum.down?'down':'up')},
+    {v:FA(sslWarn),l:'گواهی SSL در خطر',cls:sslWarn?'warn':'up'},
+    {v:FA('۵'),l:'فاصله بررسی (دقیقه)',cls:'acc'},
+  ].map(x=>`<div class="stat"><div class="v ${x.cls}">${x.v}</div><div class="l">${x.l}</div></div>`).join('');
+
+  /* کارت‌ها */
+  const grid=document.getElementById('grid');
+  grid.innerHTML='';
+  const sslWarnDays=21;
+  for(const [id,s] of Object.entries(d.sites)){
+    const flags=[];
+    if(s.state==='down') flags.push('down');
+    if(s.state==='degraded') flags.push('degraded');
+    if(s.ir && s.ir.ok===0) flags.push('iran');
+    if(s.ssl && s.ssl.ok && s.ssl.days_left!=null && s.ssl.days_left<=sslWarnDays) flags.push('ssl');
+    if(s.content_ok===0) flags.push('content');
+
+    const irB = !s.ir ? `<span class="badge">ایران: ؟</span>`
+      : s.ir.ok===1 ? `<span class="badge ok" title="${esc(s.ir.msg||'')}">ایران ✓ ${FA(s.ir.ms)}ms</span>`
+      : `<span class="badge bad" title="${esc(s.ir.msg||'')}">ایران ✗</span>`;
+    const sslB = !s.ssl || !s.ssl.ok ? `<span class="badge">SSL: —</span>`
+      : s.ssl.days_left<=7 ? `<span class="badge bad">SSL ${FA(s.ssl.days_left)} روز</span>`
+      : s.ssl.days_left<=sslWarnDays ? `<span class="badge warn">SSL ${FA(s.ssl.days_left)} روز</span>`
+      : `<span class="badge">SSL ${FA(s.ssl.days_left)} روز</span>`;
+    const cB = s.content_ok===null ? '' : s.content_ok===1
+      ? `<span class="badge ok">محتوا ✓</span>` : `<span class="badge bad">محتوا ✗</span>`;
+    const dnsB = s.dns ? `<span class="badge" title="رکورد DNS">DNS ✓</span>` : `<span class="badge bad">DNS ✗</span>`;
+
+    const u1=s.uptime_24h, u7=s.uptime_7d, u30=s.uptime_30d;
+    const uCls=v=>v==null?'':(v>=99?'up':(v>=95?'warn':'down'));
+    const uBar=(v,l)=>`<div class="u"><div class="p ${uCls(v)}">${v==null?'—':FA(v)+'٪'}</div>
+      <div class="b"><i style="width:${v==null?0:Math.min(100,v)}%"></i></div><div class="t">${l}</div></div>`;
+
+    const codeCls = s.up ? 'up' : 'down';
+    const msCls = !s.up ? 'down' : (s.ms>3000?'warn':'');
+
+    const card=document.createElement('div');
+    card.className='card';
+    card.dataset.flags=flags.join(',');
+    card.style.setProperty('--st-c',stColor(s.state));
+    card.innerHTML=`
+      <div class="card-head">
+        <div>
+          <div class="site-name">${esc(s.name)} <span class="badge st">${stLabel(s.state)}</span></div>
+          <a class="site-url" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.display_url||s.url)} ↗</a>
+        </div>
+        <div class="badges">
+          ${s.repo?`<a class="repo" href="${esc(s.repo)}" target="_blank" rel="noopener" title="مخزن گیتهاب">
+            <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>`:''}
+          <span class="badge plat">${esc(s.platform||'')}</span>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="m"><div class="v ${codeCls}">${s.code?FA(s.code):'—'}</div><div class="l">کد HTTP</div></div>
+        <div class="m"><div class="v ${msCls}">${s.ms!=null?FA(s.ms)+'ms':'—'}</div><div class="l">زمان پاسخ</div></div>
+        <div class="m"><div class="v">${s.avg_ms_24h!=null?FA(s.avg_ms_24h)+'ms':'—'}</div><div class="l">میانگین ۲۴ساعت</div></div>
+      </div>
+      <div class="badges" style="margin-bottom:10px">${irB}${dnsB}${sslB}${cB}</div>
+      <div class="upt">${uBar(u1,'۲۴ ساعت')}${uBar(u7,'۷ روز')}${uBar(u30,'۳۰ روز')}</div>
+      <div class="strip">${strip48(s.series||[]).split('|').map(k=>`<i class="${k}"></i>`).join('')}</div>
+      <div class="strip-lbl"><span>۴۸ ساعت پیش</span><span>اکنون</span></div>`;
+    card.appendChild(spark(s.series||[]));
+    const lbl=document.createElement('div');
+    lbl.className='spark-lbl';
+    lbl.innerHTML=`روند زمان پاسخ · ${s.error?'<span style="color:var(--down)">'+esc(s.error)+'</span>':'بدون خطا'}`;
+    card.appendChild(lbl);
+    const foot=document.createElement('div');
+    foot.className='card-foot';
+    foot.innerHTML=`<span>آخرین بررسی: ${faAgo(d.updated)}</span>${s.ssl&&s.ssl.expires?`<span>انقضای SSL: ${FA(s.ssl.expires)}</span>`:''}`;
+    card.appendChild(foot);
+    grid.appendChild(card);
+  }
+  applyFilter();
+
+  /* محصولات */
+  const prods=document.getElementById('prods');
+  const items=d.products||[];
+  prods.innerHTML=items.map(p=>`
+    <a class="prod" href="${esc(p.site||p.repo||'#')}" target="_blank" rel="noopener">
+      <div class="ic">${p.id==='zehn'?'🧩':'🖼️'}</div>
+      <div><b>${esc(p.name)}</b><small>${p.site?'نسخه وب فعال دارد':'در حال آماده‌سازی نسخه آنلاین'}</small></div>
+      <span class="tag">${esc(p.type||'')}</span>
+    </a>`).join('') || '<div class="none">محصولی ثبت نشده</div>';
+
+  /* رویدادها */
+  const evs=events(d.sites);
+  const box=document.getElementById('events');
+  box.innerHTML = evs.length ? evs.map(e=>`
+    <div class="ev">
+      <span class="dot" style="background:${e.up?'var(--up)':'var(--down)'}"></span>
+      <span class="who">${esc(e.name)}</span>
+      <span style="color:${e.up?'var(--up)':'var(--down)'}">${e.up?'بازگشت به سرویس':'قطع سرویس'}</span>
+      <span class="when">${faTime(new Date(e.t*1000).toISOString())}</span>
+    </div>`).join('')
+    : '<div class="none">در ۴۸ ساعت اخیر هیچ رویداد قطعی ثبت نشده 🎉</div>';
+}
+
+load(); startAuto();
 </script>
 </body>
 </html>
