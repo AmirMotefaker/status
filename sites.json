@@ -1,0 +1,21 @@
+{
+  "sites": [
+    { "id": "farsio",    "name": "فارسیو",   "url": "https://farsio.ir/",        "desc": "ابزارهای نوشتن، خواندن و ترجمه فارسی" },
+    { "id": "fahmio",    "name": "فهمیو",    "url": "https://fahmio.ir/",        "desc": "سیستم یادگیری تطبیقی" },
+    { "id": "zobdino",   "name": "زبدینو",   "url": "https://zobdino.ir/",       "desc": "خلاصه کتاب و یادگیری صوتی فارسی" },
+    { "id": "idehjo",    "name": "ایده‌جو",   "url": "https://idehjo.ir/",        "desc": "هوش استارتاپی؛ کشف و تحلیل ایده" },
+    { "id": "tasvin",    "name": "تسوین",    "url": "https://tasvin.ir/",        "desc": "سرویس تسوین" },
+    { "id": "vairan",    "name": "وایران",   "url": "https://vairan.ir/",        "desc": "همراه هوشمند سفر در ایران" },
+    { "id": "darmic",    "name": "دارمیک",   "url": "https://darmic.ir/fa",      "desc": "هوش سلامت قابل اعتماد" },
+    { "id": "filmtrack", "name": "فیلم‌ترک", "url": "https://filmtrack.ir/",     "desc": "شبکه اجتماعی و ردیاب فیلم و سریال" },
+    { "id": "zehn",      "name": "هزارتوی ذهن", "url": "https://amirmotefaker.github.io/zehnlabyrinth-mvp/", "desc": "بازی پازل فضا-نور (نسخه وب)" }
+  ],
+  "settings": {
+    "timeout_seconds": 20,
+    "retries": 2,
+    "degraded_ms": 3000,
+    "history_days": 30,
+    "expected_status_min": 200,
+    "expected_status_max": 399
+  }
+}

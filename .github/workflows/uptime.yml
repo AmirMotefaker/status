@@ -1,0 +1,42 @@
+name: Uptime Monitor
+
+# هر ۵ دقیقه وضعیت همه‌ی سایت‌ها را چک می‌کند و نتیجه را در data/ ثبت می‌کند.
+# چک‌ها کاملاً read-only هستند: فقط یک درخواست GET عادی به هر سایت زده می‌شود
+# و هیچ تغییری روی سایت‌ها ایجاد نمی‌شود.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # هر ۵ دقیقه
+  workflow_dispatch: {}       # امکان اجرای دستی از تب Actions
+
+permissions:
+  contents: write             # برای commit کردن نتایج در data/
+
+concurrency:
+  group: uptime-monitor
+  cancel-in-progress: true    # اگر اجرای قبلی طول کشید، اجرای جدید جایگزین می‌شود
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check all sites
+        id: check
+        continue-on-error: true   # حتی اگر سایتی دان باشد، نتایج باید commit شوند
+        run: python3 monitor.py
+
+      - name: Commit results
+        run: |
+          git config user.name  "status-bot"
+          git config user.email "actions@github.com"
+          git add data/latest.json data/history.json
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "monitor: update status @ $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
+            git push
+          fi
