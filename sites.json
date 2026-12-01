@@ -103,7 +103,7 @@
       "id": "upscaler",
       "name": "Persian-Doc-Image-Upscaler",
       "type": "ابزار تصویر",
-      "site": "https://huggingface.co/spaces/amirmotefaker/persian-doc-upscaler",
+      "site": "https://huggingface.co/spaces/amirmotefaker/Persian-Doc-Image-Upscaler",
       "repo": "https://github.com/AmirMotefaker/Persian-Doc-Image-Upscaler"
     }
   ],
